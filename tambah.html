@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<title>Tambah postingan | darupalace</title>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="images/logo.webp">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script>try{var t=localStorage.getItem("dp-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<style>
+form.add{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:20px 0}
+form.add label{display:grid;gap:6px;font-weight:600;font-size:15px}
+form.add .full{grid-column:1/-1}
+form.add small{color:var(--muted);font-weight:400}
+form.add input,form.add select,form.add textarea{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--surface);padding:10px 12px;font:inherit;font-size:16px;color:var(--text)}
+form.add input:focus,form.add select:focus,form.add textarea:focus{outline:2px solid var(--brand);border-color:var(--brand)}
+.chk{display:flex!important;align-items:center;gap:10px;grid-template-columns:none}
+.chk input{width:22px;min-height:22px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;overflow-x:auto;font-size:14px;white-space:pre}
+.out{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+@media(max-width:600px){form.add{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main><div class="wrap"><article class="page">
+<h1>Tambah postingan</h1>
+<p>Isi form ini, tekan "Salin kode", lalu tempel di <b>posts.js</b> tepat di bawah baris <code>const POSTS = [</code>. Halaman ini hanya membuat kode, tidak menyimpan apa pun.</p>
+<form class="add" id="f">
+ <label class="full">Judul<input id="judul" required placeholder="Contoh: Neon Drift Rush"></label>
+ <label>Kategori<select id="kategori"><option>Games</option><option>Apps</option><option>Emulators</option><option>Tutorial</option></select></label>
+ <label>Tanggal update<input id="tanggal" type="date"></label>
+ <label>Versi<input id="versi" placeholder="3.4.1"></label>
+ <label>Ukuran<input id="ukuran" placeholder="142 MB"></label>
+ <label>Minimal Android<input id="android" placeholder="8.0"></label>
+ <label>Arsitektur<input id="arsitektur" placeholder="arm64-v8a"></label>
+ <label>Developer<input id="developer"></label>
+ <label>Genre<input id="genre" placeholder="Racing"></label>
+ <label class="full">Nama file gambar <small>taruh filenya di folder images/ dulu</small><input id="gambar" placeholder="neon-drift-rush.png"></label>
+ <label class="full">Link download<input id="download" type="url" placeholder="https://..."></label>
+ <label class="full">Fitur <small>satu fitur per baris</small><textarea id="fitur" rows="3"></textarea></label>
+ <label class="full">Deskripsi <small>kosongkan satu baris untuk paragraf baru</small><textarea id="deskripsi" rows="5"></textarea></label>
+ <label>Perkiraan jumlah unduhan<input id="unduhan" type="number" min="0" value="0"></label>
+ <label class="chk"><input id="sorotan" type="checkbox"> Tampilkan di slider Sorotan</label>
+</form>
+<div class="out"><button class="btn" id="copy" type="button">Salin kode</button><span class="note" id="msg"></span></div>
+<pre id="code"></pre>
+</article></div></main>
+<script src="posts.js"></script>
+<script src="app.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const d=new Date();$('tanggal').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const slug=s=>s.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const build=()=>{const v=id=>$(id).value.trim();const g=v('gambar');
+ const o={id:slug(v('judul'))||'judul-postingan',judul:v('judul'),kategori:v('kategori'),gambar:g?(g.startsWith('images/')||g.startsWith('http')?g:'images/'+g):'',versi:v('versi'),ukuran:v('ukuran'),android:v('android'),developer:v('developer'),genre:v('genre'),arsitektur:v('arsitektur'),tanggal:v('tanggal'),sorotan:$('sorotan').checked,unduhan:Number(v('unduhan'))||0,fitur:v('fitur').split('\n').map(x=>x.trim()).filter(Boolean),deskripsi:v('deskripsi'),download:v('download')};
+ const used=(typeof POSTS!=='undefined'?POSTS:[]).some(p=>p.id===o.id);
+ $('msg').textContent=used?'Judul ini sudah dipakai postingan lain. Ubah sedikit judulnya supaya link-nya beda.':'';
+ $('code').textContent='  '+JSON.stringify(o,null,4).replace(/\n/g,'\n  ').replace(/"(\w+)":/g,'$1:')+',';};
+$('f').addEventListener('input',build);build();
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('code').textContent+'\n');$('msg').textContent='Tersalin. Tempel di posts.js di bawah const POSTS = [';}catch(e){$('msg').textContent='Tidak bisa menyalin otomatis. Blok kodenya lalu salin manual.';}};
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<title>darupalace: katalog APK Android</title>
+<meta name="description" content="Katalog APK Android dengan versi, ukuran berkas, dan versi Android minimum tertulis jelas.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="images/logo.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script>try{var t=localStorage.getItem("dp-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+</head>
+<body>
+<main>
+<section class="hero" id="cari">
+ <div class="wrap">
+  <h1>Cari APK yang kamu butuh, tanpa ribet</h1>
+  <p>Versi terbaru, ukuran jelas, dan kompatibilitas Android tertulis sebelum kamu unduh.</p>
+  <form class="sbar" id="sform" role="search">
+   <label><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="sr">Kata kunci</span><input id="q" name="q" type="search" placeholder="Nama game atau aplikasi" autocomplete="off"></label>
+   <button class="btn" type="submit">Cari</button>
+  </form>
+  <div class="chips">
+   <a class="chip" href="index.html?kategori=Games#list">Games</a><a class="chip" href="index.html?kategori=Apps#list">Apps</a><a class="chip" href="index.html?kategori=Emulators#list">Emulators</a><a class="chip" href="index.html?kategori=Tutorial#list">Tutorial</a>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="sorotan" hidden>
+ <div class="wrap">
+  <div class="sh"><div><h2>Sorotan</h2><p>Pilihan terbaru dari darupalace</p></div>
+   <div class="ctl"><button class="ib" id="prev" type="button" aria-label="Sebelumnya"><svg class="ico" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><button class="ib" id="next" type="button" aria-label="Berikutnya"><svg class="ico" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button></div></div>
+  <div class="track" id="track" tabindex="0" aria-label="Sorotan"></div>
+  <div class="dots" id="dots"></div>
+ </div>
+</section>
+
+<div class="wrap">
+<section class="band" id="list">
+ <div class="sh"><div><h2 id="ltitle">Terbaru</h2><p id="lsub">Daftar APK</p></div><a class="lnk" href="#populer">Lihat yang populer</a></div>
+ <div class="tools"><div class="tabs" id="tabs" role="group" aria-label="Kategori"></div></div>
+ <div class="grid" id="grid"></div>
+ <div class="pager"><button class="btn sec" id="more" type="button">Muat lebih banyak</button></div>
+</section>
+
+<section class="band" id="populer">
+ <div class="sh"><div><h2>Populer</h2><p>Paling banyak diunduh</p></div></div>
+ <ol class="pop" id="pop"></ol>
+</section>
+
+<section class="band">
+ <div class="sh"><div><h2>Telusuri kategori</h2><p>Langsung ke rak yang kamu cari</p></div></div>
+ <div class="cats" id="cats"></div>
+</section>
+</div>
+</main>
+<script src="posts.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
