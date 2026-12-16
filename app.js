@@ -110,7 +110,7 @@
       box.innerHTML = '<p class="empty">Postingan ini tidak ditemukan. Mungkin link-nya salah atau postingannya sudah dihapus. <a class="lnk" href="index.html">Kembali ke beranda</a></p>';
     } else {
       document.title = p.judul + ' | darupalace';
-      var tut = p.kategori === 'Tutorial';
+      var tut = p.kategori === 'Tutorial', play = /play\.google\.com/.test(p.download || '');
       var rows = [['Nama aplikasi', p.judul], ['Versi terbaru', p.versi ? 'v' + String(p.versi).replace(/^v/i, '') : ''], ['Developer', p.developer], ['Genre', p.genre], ['Ukuran', p.ukuran], ['Butuh Android', p.android ? p.android + ' ke atas' : ''], ['Arsitektur', p.arsitektur], ['Diperbarui', dfmt(p.tanggal)]].filter(function (r) { return r[1]; });
       var rel = P.filter(function (x) { return x.kategori === p.kategori && x.id !== p.id; }).slice(0, 4);
       box.innerHTML =
@@ -119,8 +119,8 @@
         '<div class="post-body">' + String(p.deskripsi || '').split(/\n\s*\n/).map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + '</div>' +
         (tut ? '' : '<div class="info">' + rows.map(function (r) { return '<div><span>' + r[0] + '</span><b>' + esc(r[1]) + '</b></div>'; }).join('') + '</div>') +
         (p.fitur && p.fitur.length ? '<h2 class="sub">' + (tut ? 'Yang dibahas' : 'Fitur') + '</h2><ul class="feat">' + p.fitur.map(function (f) { return '<li>' + svg('<path d="M5 12l5 5 9-10"/>') + esc(f) + '</li>'; }).join('') + '</ul>' : '') +
-        (p.download ? '<a class="dl" href="' + esc(p.download) + '" rel="nofollow noopener">' + svg('<path d="M12 4v12m-5-5 5 5 5-5M5 20h14"/>') + 'Download APK' + (p.ukuran ? ' (' + esc(p.ukuran) + ')' : '') + '</a><p class="note">Pastikan ruang kosong di HP minimal dua kali ukuran file.</p>' : '') +
-        (tut ? '' : '<h2 class="sub">Cara pasang</h2><ol class="steps"><li>Unduh file APK lewat tombol di atas.</li><li>Izinkan "Pasang aplikasi tak dikenal" untuk browser kamu.</li><li>Kalau muncul pesan bentrok, hapus dulu versi lama.</li><li>Buka file dari folder Download, lalu tekan Pasang.</li></ol>') +
+        (p.download ? '<a class="dl" href="' + esc(p.download) + '" rel="nofollow noopener">' + svg('<path d="M12 4v12m-5-5 5 5 5-5M5 20h14"/>') + (play ? 'Buka di Google Play' : 'Download APK') + (p.ukuran ? ' (' + esc(p.ukuran) + ')' : '') + '</a><p class="note">Pastikan ruang kosong di HP minimal dua kali ukuran file.</p>' : '') +
+        (tut || play ? '' : '<h2 class="sub">Cara pasang</h2><ol class="steps"><li>Unduh file APK lewat tombol di atas.</li><li>Izinkan "Pasang aplikasi tak dikenal" untuk browser kamu.</li><li>Kalau muncul pesan bentrok, hapus dulu versi lama.</li><li>Buka file dari folder Download, lalu tekan Pasang.</li></ol>') +
         (rel.length ? '<section class="related"><h2>Postingan terkait</h2><div class="grid">' + rel.map(card).join('') + '</div></section>' : '');
     }
   }
