@@ -1,0 +1,16 @@
+// Pengaturan Cloudflare Worker untuk darupalace.
+// "name" harus sama dengan nama Worker kamu di dashboard Cloudflare.
+// "database_id" diisi dari halaman database D1 kamu.
+{
+  "name": "darupalace",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "routes": [
+    { "pattern": "darupalace.my.id", "custom_domain": true },
+    { "pattern": "www.darupalace.my.id", "custom_domain": true }
+  ],
+  "assets": { "directory": "./", "binding": "ASSETS" },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "darupalace-comment", "database_id": "a8acf774-ae14-4cf2-9d98-c97cf4efc6fd" }
+  ]
+}

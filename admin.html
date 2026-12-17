@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Admin komentar | darupalace</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+main{max-width:860px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:clamp(26px,4vw,34px);margin:0 0 6px}
+.lead{color:var(--muted);margin:0 0 24px}
+form,.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:20px}
+input{font:inherit;font-size:16px;color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:11px 14px;min-height:46px;flex:1 1 220px}
+button{font:inherit;font-weight:700;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer}
+button.p{background:var(--brand);color:var(--on-brand);border:0}
+button[aria-pressed=true]{background:var(--soft);border-color:var(--brand);color:var(--brand)}
+button.del{color:var(--accent)}
+ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+li{padding:16px 0;border-bottom:1px solid var(--line);display:grid;gap:6px}
+.h{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;font-size:14px;color:var(--muted)}
+.h b{color:var(--text);font-size:16px}
+li p{margin:0;white-space:pre-line;overflow-wrap:anywhere}
+.act{display:flex;gap:8px;flex-wrap:wrap}
+#msg{color:var(--muted);min-height:1.5em}
+</style>
+</head>
+<body>
+<main>
+<h1>Admin komentar</h1>
+<p class="lead">Hapus komentar yang jelek, atau setujui komentar yang tertahan karena berisi link atau kata kasar.</p>
+<form id="login"><input id="key" type="password" autocomplete="current-password" placeholder="Kunci admin" aria-label="Kunci admin" required><button class="p">Masuk</button></form>
+<div id="panel" hidden>
+  <div class="bar"><button id="t-ok" aria-pressed="true">Tampil</button><button id="t-tahan" aria-pressed="false">Tertahan</button><button id="keluar" style="margin-left:auto">Keluar</button></div>
+  <p id="msg" role="status"></p>
+  <ul id="list"></ul>
+</div>
+<script>
+{
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  let key = '', tab = 'ok';
+  try { key = sessionStorage.getItem('dp-admin') || ''; } catch (e) {}
+  const api = (method, body) => fetch('/api/admin/komentar' + (method === 'GET' ? '?status=' + tab : ''), {
+    method, headers: { 'x-admin-key': key, 'content-type': 'application/json' }, body: body && JSON.stringify(body),
+  }).then((r) => r.json().then((d) => { if (r.status === 401) throw new Error('kunci'); if (d.error) throw new Error(d.error); return d; }));
+  const muat = () => {
+    $('#msg').textContent = 'Memuat...';
+    api('GET').then((d) => {
+      $('#login').hidden = true; $('#panel').hidden = false;
+      $('#msg').textContent = d.komentar.length ? d.komentar.length + ' komentar' : 'Tidak ada komentar di sini.';
+      $('#list').innerHTML = d.komentar.map((k) => '<li><div class="h"><b>' + esc(k.nama) + '</b><span>' + new Date(k.waktu).toLocaleString('id-ID') + '</span><a class="lnk" href="post.html?id=' + encodeURIComponent(k.post) + '#komentar">' + esc(k.post) + '</a>' + (k.parent != null ? '<span>(balasan)</span>' : '') + '</div><p>' + esc(k.isi) + '</p><div class="act">' +
+        (k.status === 'tahan' ? '<button class="p" data-a="setujui" data-id="' + k.id + '">Setujui</button>' : '') + '<button class="del" data-a="hapus" data-id="' + k.id + '">Hapus</button></div></li>').join('');
+    }).catch((e) => {
+      if (e.message === 'kunci') { key = ''; try { sessionStorage.removeItem('dp-admin'); } catch (x) {} $('#panel').hidden = true; $('#login').hidden = false; $('#key').focus(); }
+      $('#msg').textContent = e.message === 'kunci' ? '' : e.message;
+      if (e.message === 'kunci' && $('#key').value) alertKunci();
+    });
+  };
+  const alertKunci = () => { $('#key').setCustomValidity('Kunci admin salah.'); $('#key').reportValidity(); };
+  $('#key').addEventListener('input', () => $('#key').setCustomValidity(''));
+  $('#login').addEventListener('submit', (e) => { e.preventDefault(); key = $('#key').value; try { sessionStorage.setItem('dp-admin', key); } catch (x) {} muat(); });
+  $('#keluar').onclick = () => { key = ''; try { sessionStorage.removeItem('dp-admin'); } catch (x) {} location.reload(); };
+  ['ok', 'tahan'].forEach((t) => { $('#t-' + t).onclick = () => { tab = t; $('#t-ok').setAttribute('aria-pressed', t === 'ok'); $('#t-tahan').setAttribute('aria-pressed', t === 'tahan'); muat(); }; });
+  $('#list').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-a]'); if (!b) return;
+    if (b.dataset.a === 'hapus' && b.textContent !== 'Yakin hapus?') { b.textContent = 'Yakin hapus?'; return; }
+    b.disabled = true;
+    api('POST', { id: Number(b.dataset.id), aksi: b.dataset.a }).then(muat).catch((x) => { $('#msg').textContent = x.message; b.disabled = false; });
+  });
+  if (key) muat();
+}
+</script>
+</main>
+</body>
+</html>

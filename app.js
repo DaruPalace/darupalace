@@ -4,6 +4,9 @@
   var $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var CATS = ['Games', 'Apps', 'Emulators', 'Tutorial'];
+  var KONTAK = 'darubagigame@gmail.com'; // sama dengan email di info.html
+  // Kunci situs Cloudflare Turnstile (Site Key, boleh terlihat publik). Selama kosong, kolom komentar menampilkan ajakan kirim email.
+  var TURNSTILE = '0x4AAAAAAG0H_rvb78WxW07P';
   var P = (window.POSTS || (typeof POSTS !== 'undefined' ? POSTS : [])).slice().sort(function (a, b) { return String(b.tanggal).localeCompare(String(a.tanggal)); });
   var params = new URLSearchParams(location.search);
   var reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -38,7 +41,7 @@
   // ---------- potongan tampilan ----------
   var android = function (p) { return p.android ? 'Android ' + p.android + '+' : ''; };
   var chips = function (p) { return [p.versi ? 'v' + String(p.versi).replace(/^v/i, '') : '', p.ukuran, android(p)].filter(Boolean).map(function (x) { return '<span>' + esc(x) + '</span>'; }).join(''); };
-  var pic = function (p, size) { return p.gambar ? '<img src="' + esc(p.gambar) + '" alt="" loading="lazy" width="' + size + '" height="' + size + '">' : esc(String(p.judul || '?').charAt(0)); };
+  var pic = function (p, size) { var l = esc(String(p.judul || '?').charAt(0)); return p.gambar ? '<img src="' + esc(p.gambar) + '" alt="" loading="lazy" width="' + size + '" height="' + size + '" data-l="' + l + '" onerror="this.parentNode.textContent=this.dataset.l">' : l; };
   var card = function (p) {
     return '<article class="card" data-href="' + link(p) + '"><a class="ic" href="' + link(p) + '" aria-label="' + esc(p.judul) + '">' + pic(p, 64) + '</a>' +
       '<div><span class="cat">' + esc(p.kategori) + '</span><h3><a href="' + link(p) + '">' + esc(p.judul) + '</a></h3><div class="meta">' + chips(p) + '</div></div>' +
@@ -111,17 +114,106 @@
     } else {
       document.title = p.judul + ' | darupalace';
       var tut = p.kategori === 'Tutorial', play = /play\.google\.com/.test(p.download || '');
-      var rows = [['Nama aplikasi', p.judul], ['Versi terbaru', p.versi ? 'v' + String(p.versi).replace(/^v/i, '') : ''], ['Developer', p.developer], ['Genre', p.genre], ['Ukuran', p.ukuran], ['Butuh Android', p.android ? p.android + ' ke atas' : ''], ['Arsitektur', p.arsitektur], ['Diperbarui', dfmt(p.tanggal)]].filter(function (r) { return r[1]; });
-      var rel = P.filter(function (x) { return x.kategori === p.kategori && x.id !== p.id; }).slice(0, 4);
+      var ver = p.versi ? 'v' + String(p.versi).replace(/^v/i, '') : '';
+      var facts = [['Versi', ver], ['Ukuran', p.ukuran], ['Android', p.android ? p.android + ' ke atas' : '']].filter(function (r) { return r[1]; });
+      var rows = [['Nama aplikasi', p.judul], ['Developer', p.developer], ['Genre', p.genre], ['Arsitektur', p.arsitektur], ['Diperbarui', dfmt(p.tanggal)]].filter(function (r) { return r[1]; });
+      var shots = (p.screenshot || []).filter(Boolean);
+      var others = P.filter(function (x) { return x.id !== p.id; }).sort(function (a, b) { return (b.kategori === p.kategori) - (a.kategori === p.kategori); }).slice(0, 6);
+      var dl = function (rows) { return rows.map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join(''); };
+      var arrow = function (id, d, label) { return '<button class="ib" id="' + id + '" type="button" aria-label="' + label + '">' + svg('<path d="' + d + '"/>') + '</button>'; };
       box.innerHTML =
         '<header class="ph"><div class="pic">' + pic(p, 120) + '</div><div><h1>' + esc(p.judul) + '</h1><div class="chips"><a href="index.html?kategori=' + esc(p.kategori) + '#list">' + esc(p.kategori) + '</a></div>' +
         (p.tanggal ? '<div class="date">Diperbarui ' + dfmt(p.tanggal) + '</div>' : '') + '</div></header>' +
-        '<div class="post-body">' + String(p.deskripsi || '').split(/\n\s*\n/).map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + '</div>' +
-        (tut ? '' : '<div class="info">' + rows.map(function (r) { return '<div><span>' + r[0] + '</span><b>' + esc(r[1]) + '</b></div>'; }).join('') + '</div>') +
-        (p.fitur && p.fitur.length ? '<h2 class="sub">' + (tut ? 'Yang dibahas' : 'Fitur') + '</h2><ul class="feat">' + p.fitur.map(function (f) { return '<li>' + svg('<path d="M5 12l5 5 9-10"/>') + esc(f) + '</li>'; }).join('') + '</ul>' : '') +
-        (p.download ? '<a class="dl" href="' + esc(p.download) + '" rel="nofollow noopener">' + svg('<path d="M12 4v12m-5-5 5 5 5-5M5 20h14"/>') + (play ? 'Buka di Google Play' : 'Download APK') + (p.ukuran ? ' (' + esc(p.ukuran) + ')' : '') + '</a><p class="note">Pastikan ruang kosong di HP minimal dua kali ukuran file.</p>' : '') +
-        (tut || play ? '' : '<h2 class="sub">Cara pasang</h2><ol class="steps"><li>Unduh file APK lewat tombol di atas.</li><li>Izinkan "Pasang aplikasi tak dikenal" untuk browser kamu.</li><li>Kalau muncul pesan bentrok, hapus dulu versi lama.</li><li>Buka file dari folder Download, lalu tekan Pasang.</li></ol>') +
-        (rel.length ? '<section class="related"><h2>Postingan terkait</h2><div class="grid">' + rel.map(card).join('') + '</div></section>' : '');
+        (!tut && facts.length ? '<dl class="facts">' + dl(facts) + '</dl>' : '') +
+        (p.download ? '<a class="dl" href="' + esc(p.download) + '" rel="nofollow noopener">' + svg('<path d="M12 4v12m-5-5 5 5 5-5M5 20h14"/>') + (play ? 'Buka di Google Play' : 'Download APK') + (p.ukuran ? ' (' + esc(p.ukuran) + ')' : '') + '</a>' + (play ? '' : '<p class="note">Pastikan ruang kosong di HP minimal dua kali ukuran file.</p>') : '') +
+        (shots.length ? '<section class="blk shots"><div class="blk-h"><h2>Screenshot</h2>' + (shots.length > 1 ? '<div class="ctl">' + arrow('sprev', 'm15 18-6-6 6-6', 'Screenshot sebelumnya') + arrow('snext', 'm9 18 6-6-6-6', 'Screenshot berikutnya') + '</div>' : '') + '</div>' +
+          '<div class="strack" id="strack" tabindex="0" aria-label="Screenshot ' + esc(p.judul) + '">' + shots.map(function (src, i) { return '<a href="' + esc(src) + '" target="_blank" rel="noopener"><img src="' + esc(src) + '" alt="Screenshot ' + (i + 1) + ' ' + esc(p.judul) + '" loading="lazy"></a>'; }).join('') + '</div>' +
+          (shots.length > 1 ? '<div class="dots" id="sdots">' + shots.map(function (x, i) { return '<button type="button" aria-label="Screenshot ' + (i + 1) + '"><i></i></button>'; }).join('') + '</div>' : '') + '</section>' : '') +
+        '<section class="blk"><h2>' + (tut ? 'Isi tutorial' : 'Tentang ' + (p.kategori === 'Games' ? 'game' : 'aplikasi') + ' ini') + '</h2><div class="post-body">' + String(p.deskripsi || '').split(/\n\s*\n/).map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + '</div>' +
+        (p.fitur && p.fitur.length ? '<h3 class="feat-h">' + (tut ? 'Yang dibahas' : 'Fitur') + '</h3><ul class="feat">' + p.fitur.map(function (f) { return '<li>' + svg('<path d="M5 12l5 5 9-10"/>') + esc(f) + '</li>'; }).join('') + '</ul>' : '') + '</section>' +
+        (tut ? '' : '<section class="blk"><h2>Detail</h2><dl class="specs">' + dl(rows) + '</dl></section>') +
+        (tut || play ? '' : '<section class="blk"><h2>Cara pasang</h2><ol class="steps"><li>Unduh file APK lewat tombol di atas.</li><li>Izinkan "Pasang aplikasi tak dikenal" untuk browser kamu.</li><li>Kalau muncul pesan bentrok, hapus dulu versi lama.</li><li>Buka file dari folder Download, lalu tekan Pasang.</li></ol></section>') +
+        '<section class="blk" id="komentar"><h2>Komentar <span id="cmt-n"></span></h2><div id="cmt"></div></section>' +
+        (others.length ? '<section class="blk"><h2>Aplikasi lainnya dari DaruPalace</h2><div class="grid">' + others.map(card).join('') + '</div></section>' : '');
+
+      // komentar tanpa login, disimpan oleh worker.js di database D1
+      (function () {
+        var box = $('#cmt'), list = [], balas = null, token = '', tsId = null;
+        if (!TURNSTILE) { box.innerHTML = '<p class="cmt-off">Kalau link rusak atau ada pertanyaan, kirim email ke <a href="mailto:' + KONTAK + '">' + KONTAK + '</a>.</p>'; return; }
+        var waktu = function (t) { return new Date(t).toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }); };
+        var satu = function (k) {
+          return '<li class="cm" id="k' + k.id + '"><div class="cm-h"><b>' + esc(k.nama) + '</b><time>' + waktu(k.waktu) + '</time></div><p>' + esc(k.isi) + '</p>' +
+            (k.parent == null ? '<button type="button" class="cm-r" data-id="' + k.id + '">Balas</button>' : '') + '</li>';
+        };
+        var gambar = function () {
+          var utama = list.filter(function (k) { return k.parent == null; });
+          $('#cmt-n').textContent = list.length ? '(' + list.length + ')' : '';
+          $('#cmt-list').innerHTML = utama.length ? utama.map(function (k) {
+            var anak = list.filter(function (x) { return x.parent === k.id; });
+            return satu(k).replace(/<\/li>$/, '') + (anak.length ? '<ul class="cm-sub">' + anak.map(satu).join('') + '</ul>' : '') + '</li>';
+          }).join('') : '<li class="cm-empty">Belum ada komentar. Jadilah yang pertama.</li>';
+        };
+        var nama0 = ''; try { nama0 = localStorage.getItem('dp-nama') || ''; } catch (e) {}
+        box.innerHTML =
+          '<form class="cm-f" id="cmf" novalidate><div class="cm-to" id="cm-to" hidden></div>' +
+          '<label>Nama<input id="cm-nama" maxlength="40" autocomplete="nickname" required value="' + esc(nama0) + '"></label>' +
+          '<label>Komentar<textarea id="cm-isi" rows="4" maxlength="1000" required></textarea></label>' +
+          '<div id="cm-ts"></div><button class="btn-p" id="cm-kirim">Kirim komentar</button><p class="cm-msg" id="cm-msg" role="status"></p></form>' +
+          '<ul class="cm-list" id="cmt-list"><li class="cm-empty">Memuat komentar...</li></ul>';
+        var msg = function (t, err) { var m = $('#cm-msg'); m.textContent = t; m.classList.toggle('err', !!err); };
+        var setBalas = function (id) {
+          balas = id; var to = $('#cm-to');
+          if (id == null) { to.hidden = true; to.innerHTML = ''; return; }
+          var k = list.filter(function (x) { return x.id === id; })[0];
+          to.hidden = false; to.innerHTML = 'Membalas <b>' + esc(k ? k.nama : '') + '</b><button type="button" id="cm-batal">Batal</button>';
+          $('#cm-batal').onclick = function () { setBalas(null); };
+          $('#cmf').scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' }); $('#cm-isi').focus({ preventScroll: true });
+        };
+        $('#cmt-list').addEventListener('click', function (e) { var b = e.target.closest('.cm-r'); if (b) setBalas(Number(b.dataset.id)); });
+        fetch('/api/komentar?post=' + encodeURIComponent(p.id)).then(function (r) { return r.json(); }).then(function (d) {
+          if (d.error) throw 0; list = d.komentar || []; gambar();
+        }).catch(function () { $('#cmt-list').innerHTML = '<li class="cm-empty">Komentar belum bisa dimuat. Muat ulang halaman sebentar lagi.</li>'; });
+        window.dpTs = function () {
+          tsId = turnstile.render('#cm-ts', { sitekey: TURNSTILE, theme: root.getAttribute('data-theme') === 'light' ? 'light' : 'dark', language: 'id',
+            callback: function (t) { token = t; }, 'expired-callback': function () { token = ''; } });
+        };
+        var sc = document.createElement('script'); sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=dpTs'; sc.async = true; document.head.appendChild(sc);
+        $('#cmf').addEventListener('submit', function (e) {
+          e.preventDefault();
+          var nama = $('#cm-nama').value.trim(), isi = $('#cm-isi').value.trim();
+          if (nama.length < 2) { msg('Isi nama kamu dulu (minimal 2 huruf).', 1); $('#cm-nama').focus(); return; }
+          if (isi.length < 2) { msg('Tulis komentarnya dulu.', 1); $('#cm-isi').focus(); return; }
+          if (!token) { msg('Tunggu centang "bukan robot" selesai, lalu kirim lagi.', 1); return; }
+          var btn = $('#cm-kirim'); btn.disabled = true; msg('Mengirim...');
+          fetch('/api/komentar', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ post: p.id, parent: balas, nama: nama, isi: isi, token: token }) })
+            .then(function (r) { return r.json(); })
+            .then(function (d) {
+              if (d.error) { msg(d.error, 1); return; }
+              try { localStorage.setItem('dp-nama', nama); } catch (er) {}
+              $('#cm-isi').value = ''; setBalas(null);
+              if (d.status === 'ok') { list.push(d.komentar); gambar(); msg('Komentar terkirim.'); var el = $('#k' + d.komentar.id); if (el) el.classList.add('new'); }
+              else msg('Komentar terkirim, tapi menunggu dicek admin dulu karena berisi link atau kata tertentu.');
+            })
+            .catch(function () { msg('Gagal mengirim. Cek koneksi internet, lalu coba lagi.', 1); })
+            .then(function () { btn.disabled = false; token = ''; if (window.turnstile && tsId != null) turnstile.reset(tsId); });
+        });
+      })();
+
+      // slider screenshot: geser, panah, titik, tombol panah keyboard
+      var st = $('#strack');
+      if (st && shots.length > 1) {
+        var items = $$('a', st), sd = $$('#sdots button');
+        var pos = function (i) { return items[i].offsetLeft - items[0].offsetLeft; };
+        var cur = function () { var best = 0; items.forEach(function (it, i) { if (Math.abs(pos(i) - st.scrollLeft) < Math.abs(pos(best) - st.scrollLeft)) best = i; }); return best; };
+        var goS = function (i) { i = Math.max(0, Math.min(items.length - 1, i)); st.scrollTo({ left: pos(i), behavior: reduce ? 'auto' : 'smooth' }); };
+        var markS = function () { var c = cur(); sd.forEach(function (d, i) { d.setAttribute('aria-current', i === c); }); };
+        sd.forEach(function (d, i) { d.onclick = function () { goS(i); }; });
+        $('#sprev').onclick = function () { goS(cur() - 1); };
+        $('#snext').onclick = function () { goS(cur() + 1); };
+        st.addEventListener('scroll', function () { requestAnimationFrame(markS); }, { passive: true });
+        st.addEventListener('keydown', function (e) { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); goS(cur() + (e.key === 'ArrowRight' ? 1 : -1)); } });
+        markS();
+      }
     }
   }
 })();
