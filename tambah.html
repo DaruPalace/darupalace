@@ -39,7 +39,7 @@ pre{background:var(--surface);border:1px solid var(--line);border-radius:14px;pa
  <label>Genre<input id="genre" placeholder="Racing"></label>
  <label class="full">Nama file gambar <small>taruh filenya di folder images/ dulu</small><input id="gambar" placeholder="neon-drift-rush.png"></label>
  <label class="full">Tag <small>pisahkan dengan koma, kosongkan untuk pakai genre</small><input id="tags" placeholder="Strategi, Simulasi, Offline"></label>
- <label class="full">Screenshot <small>satu nama file per baris, taruh di folder images/screens/</small><textarea id="screenshot" rows="3" placeholder="tabs-1.webp"></textarea></label>
+ <label class="full">Screenshot <small>satu nama file per baris, taruh di folder images/</small><textarea id="screenshot" rows="3" placeholder="tabs-1.webp"></textarea></label>
  <label class="full">Link download<input id="download" type="url" placeholder="https://..."></label>
  <label class="full">Fitur <small>satu fitur per baris</small><textarea id="fitur" rows="3"></textarea></label>
  <label class="full">Deskripsi <small>kosongkan satu baris untuk paragraf baru</small><textarea id="deskripsi" rows="5"></textarea></label>
@@ -57,7 +57,7 @@ const $=id=>document.getElementById(id);
 const d=new Date();$('tanggal').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const slug=s=>s.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const build=()=>{const v=id=>$(id).value.trim();const g=v('gambar');
- const o={id:slug(v('judul'))||'judul-postingan',judul:v('judul'),kategori:v('kategori'),gambar:g?(g.startsWith('images/')||g.startsWith('http')?g:'images/'+g):'',versi:v('versi'),ukuran:v('ukuran'),android:v('android'),developer:v('developer'),genre:v('genre'),arsitektur:v('arsitektur'),tanggal:v('tanggal'),sorotan:$('sorotan').checked,unduhan:Number(v('unduhan'))||0,fitur:v('fitur').split('\n').map(x=>x.trim()).filter(Boolean),deskripsi:v('deskripsi'),tags:v('tags').split(',').map(x=>x.trim()).filter(Boolean),screenshot:v('screenshot').split('\n').map(x=>x.trim()).filter(Boolean).map(x=>x.startsWith('images/')||x.startsWith('http')?x:'images/screens/'+x),download:v('download')};
+ const o={id:slug(v('judul'))||'judul-postingan',judul:v('judul'),kategori:v('kategori'),gambar:g?(g.startsWith('images/')||g.startsWith('http')?g:'images/'+g):'',versi:v('versi'),ukuran:v('ukuran'),android:v('android'),developer:v('developer'),genre:v('genre'),arsitektur:v('arsitektur'),tanggal:v('tanggal'),sorotan:$('sorotan').checked,unduhan:Number(v('unduhan'))||0,fitur:v('fitur').split('\n').map(x=>x.trim()).filter(Boolean),deskripsi:v('deskripsi'),tags:v('tags').split(',').map(x=>x.trim()).filter(Boolean),screenshot:v('screenshot').split('\n').map(x=>x.trim()).filter(Boolean).map(x=>x.startsWith('images/')||x.startsWith('http')?x:'images/'+x),download:v('download')};
  const used=(typeof POSTS!=='undefined'?POSTS:[]).some(p=>p.id===o.id);
  $('msg').textContent=used?'Judul ini sudah dipakai postingan lain. Ubah sedikit judulnya supaya link-nya beda.':'';
  $('code').textContent='  '+JSON.stringify(o,null,4).replace(/\n/g,'\n  ').replace(/"(\w+)":/g,'$1:')+',';};

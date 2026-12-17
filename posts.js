@@ -34,6 +34,7 @@ const POSTS = [
     unduhan: 0,
     fitur: ["Lebih dari 100 unit", "Unit Creator", "Mode kampanye dan sandbox", "Multiplayer online"],
     deskripsi: "Pimpin pasukan wobbler merah dan biru yang goyang-goyang dalam simulasi perang berbasis fisika. Atur posisi pasukan, tekan mulai, lalu lihat pertempurannya berjalan dengan kacau dan lucu.\n\nAda lebih dari 100 jenis unit dari berbagai zaman. Kamu juga bisa membuat unit sendiri di Unit Creator, mencoba mode kampanye dan sandbox, atau bertanding melawan teman lewat multiplayer online.",
+    screenshot: ["images/tabs-1.jpg", "images/tabs-2.jpg", "images/tabs-3.jpg"],
     download: "https://play.google.com/store/apps/details?id=com.xd.tabs.google"
   },
 ];
