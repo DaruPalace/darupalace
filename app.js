@@ -6,6 +6,13 @@
   var CATS = ['Games', 'Apps', 'Emulators', 'Tutorial'];
   var KONTAK = 'darubagigame@gmail.com'; // sama dengan email di info.html
   // Kunci situs Cloudflare Turnstile (Site Key, boleh terlihat publik). Selama kosong, kolom komentar menampilkan ajakan kirim email.
+  // Link komunitas di halaman detail. Isi url-nya, yang kosong tidak ditampilkan. ikon: discord, whatsapp, telegram
+  var KOMUNITAS = [
+    { nama: 'Server Discord', ikon: 'discord', url: '' },
+    { nama: 'Saluran WhatsApp', ikon: 'whatsapp', url: '' },
+    { nama: 'Saluran Telegram', ikon: 'telegram', url: '' }
+  ];
+  var KOM_IKON = { discord: 'M8 9h.01M16 9h.01M6 5c2-1 4-1.5 6-1.5S16 4 18 5c1.5 3 2 6 2 10-1.5 1.5-3 2.5-5 3l-1-2h-4l-1 2c-2-.5-3.5-1.5-5-3 0-4 .5-7 2-10z', whatsapp: 'M4 20l1.5-4A8 8 0 1 1 8 18.5L4 20zM9 9c0 3 3 6 6 6l1-1.5-2-1-1 1c-1-.5-2-1.5-2.5-2.5l1-1-1-2L9 9z', telegram: 'M21 4 3 11l6 2 2 6 3-4 5 4 2-15zM9 13l9-6', chat: 'M4 5h16v11H8l-4 4z' };
   var TURNSTILE = '0x4AAAAAAG0H_rvb78WxW07P';
   var P = (window.POSTS || (typeof POSTS !== 'undefined' ? POSTS : [])).slice().sort(function (a, b) { return String(b.tanggal).localeCompare(String(a.tanggal)); });
   var params = new URLSearchParams(location.search);
@@ -125,22 +132,47 @@
       var noun = tut ? 'tutorial' : p.kategori === 'Games' ? 'game' : 'aplikasi';
       var dl = function (rows) { return rows.map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join(''); };
       var arrow = function (id, d, label) { return '<button class="ib" id="' + id + '" type="button" aria-label="' + label + '">' + svg('<path d="' + d + '"/>') + '</button>'; };
-      box.innerHTML =
-        '<header class="ph"><div class="pic">' + pic(p, 120) + '</div><div><h1>' + esc(p.judul) + '</h1><div class="chips"><a href="index.html?kategori=' + esc(p.kategori) + '#list">' + esc(p.kategori) + '</a></div>' +
-        (p.tanggal ? '<div class="date">Diperbarui ' + dfmt(p.tanggal) + '</div>' : '') + '</div></header>' +
-        (!tut && facts.length ? '<dl class="facts">' + dl(facts) + '</dl>' : '') +
-        (p.download ? '<a class="dl" href="' + esc(p.download) + '" rel="nofollow noopener">' + svg('<path d="M12 4v12m-5-5 5 5 5-5M5 20h14"/>') + (play ? 'Buka di Google Play' : 'Download APK') + (p.ukuran ? ' (' + esc(p.ukuran) + ')' : '') + '</a>' + (play ? '' : '<p class="note">Pastikan ruang kosong di HP minimal dua kali ukuran file.</p>') : '') +
-        (shots.length ? '<section class="blk shots"><div class="blk-h"><h2>Screenshot</h2>' + (shots.length > 1 ? '<div class="ctl">' + arrow('sprev', 'm15 18-6-6 6-6', 'Screenshot sebelumnya') + arrow('snext', 'm9 18 6-6-6-6', 'Screenshot berikutnya') + '</div>' : '') + '</div>' +
+      var banner = p.banner || shots[0] || '';
+      var hchips = [['M7 3h10v18H7zM11 18h2', p.android ? 'Android ' + p.android + '+' : ''], ['M4 7h16M4 12h10M4 17h7', ver], ['M4 6h16v5H4zM4 13h16v5H4zM8 8.5h.01M8 15.5h.01', p.ukuran], ['M8 3v4M16 3v4M4 9h16M5 5h14v15H5z', dfmt(p.tanggal)]].filter(function (c) { return c[1]; });
+      var info = [['Nama', p.judul], ['Versi', ver], ['Developer', p.developer], ['Genre', p.genre], ['Ukuran', p.ukuran], ['Android', p.android ? p.android + ' ke atas' : ''], ['Arsitektur', p.arsitektur], ['Diperbarui', dfmt(p.tanggal)]].filter(function (r) { return r[1]; });
+      var kom = KOMUNITAS.filter(function (k) { return k.url; });
+      var hero =
+        '<section class="hc">' + (banner ? '<div class="hc-ban"><img src="' + esc(banner) + '" alt="" loading="eager"></div>' : '') +
+        '<div class="hc-body"><div class="hc-top"><div class="pic">' + pic(p, 96) + '</div><div><h1>' + esc(p.judul) + '</h1>' +
+        '<a class="hc-cat" href="index.html?kategori=' + esc(p.kategori) + '#list">' + esc(p.kategori) + '</a></div></div>' +
+        (hchips.length ? '<ul class="hc-chips">' + hchips.map(function (c) { return '<li>' + svg('<path d="' + c[0] + '"/>') + esc(c[1]) + '</li>'; }).join('') + '</ul>' : '') +
+        '<div class="hc-act"><button type="button" class="hc-btn" id="share">' + svg('<path d="M12 4v11M8 8l4-4 4 4M5 13v6h14v-6"/>') + '<span>Bagikan</span></button></div></div></section>';
+      var side =
+        '<aside class="side">' +
+        (p.download ? '<section class="sbox dlbox"><h2>' + svg('<path d="M12 4v12m-5-5 5 5 5-5M5 20h14"/>') + 'Download</h2>' +
+          '<p class="note">' + (play ? 'Tersedia resmi di Google Play, gratis dan aman.' : 'Pastikan ruang kosong di HP minimal dua kali ukuran file.') + '</p>' +
+          '<a class="dl" href="' + esc(p.download) + '" rel="nofollow noopener">' + svg('<path d="M12 4v12m-5-5 5 5 5-5M5 20h14"/>') + (play ? 'Buka di Google Play' : 'Download APK') + (p.ukuran ? ' (' + esc(p.ukuran) + ')' : '') + '</a></section>' : '') +
+        (tut ? '' : '<section class="sblk"><h2>Informasi</h2><dl class="specs sbox">' + dl(info) + '</dl></section>') +
+        (kom.length ? '<section class="sblk"><h2>Komunitas</h2><ul class="kom">' + kom.map(function (k) { return '<li><a href="' + esc(k.url) + '" target="_blank" rel="noopener"><span class="kom-i">' + svg('<path d="' + (KOM_IKON[k.ikon] || KOM_IKON.chat) + '"/>') + '</span><b>' + esc(k.nama) + '</b>' + svg('<path d="m9 6 6 6-6 6"/>') + '</a></li>'; }).join('') + '</ul></section>' : '') +
+        '</aside>';
+      var main =
+        '<div class="main">' +
+        '<section class="mblk"><h2>Deskripsi</h2><div class="post-body">' + String(p.deskripsi || '').split(/\n\s*\n/).map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + '</div>' +
+        (p.fitur && p.fitur.length ? '<h3 class="feat-h">' + (tut ? 'Yang dibahas' : 'Fitur') + '</h3><ul class="feat">' + p.fitur.map(function (f) { return '<li>' + svg('<path d="M5 12l5 5 9-10"/>') + esc(f) + '</li>'; }).join('') + '</ul>' : '') + '</section>' +
+        (shots.length ? '<section class="mblk shots"><div class="blk-h"><h2>Screenshot</h2>' + (shots.length > 1 ? '<div class="ctl">' + arrow('sprev', 'm15 18-6-6 6-6', 'Screenshot sebelumnya') + arrow('snext', 'm9 18 6-6-6-6', 'Screenshot berikutnya') + '</div>' : '') + '</div>' +
           '<div class="strack" id="strack" tabindex="0" aria-label="Screenshot ' + esc(p.judul) + '">' + shots.map(function (src, i) { return '<a href="' + esc(src) + '" target="_blank" rel="noopener"><img src="' + esc(src) + '" alt="Screenshot ' + (i + 1) + ' ' + esc(p.judul) + '" loading="lazy"></a>'; }).join('') + '</div>' +
           (shots.length > 1 ? '<div class="dots" id="sdots">' + shots.map(function (x, i) { return '<button type="button" aria-label="Screenshot ' + (i + 1) + '"><i></i></button>'; }).join('') + '</div>' : '') + '</section>' : '') +
-        '<section class="blk" id="informasi"><h2>Informasi</h2><div class="post-body">' + String(p.deskripsi || '').split(/\n\s*\n/).map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + '</div>' +
-        (p.fitur && p.fitur.length ? '<h3 class="feat-h">' + (tut ? 'Yang dibahas' : 'Fitur') + '</h3><ul class="feat">' + p.fitur.map(function (f) { return '<li>' + svg('<path d="M5 12l5 5 9-10"/>') + esc(f) + '</li>'; }).join('') + '</ul>' : '') +
-        (tut ? '' : '<h3 class="feat-h">Detail</h3><dl class="specs">' + dl(rows) + '</dl>') +
-        (tags.length ? '<h3 class="feat-h">Tag</h3><div class="tags">' + tags.map(function (t) { return '<a href="index.html?q=' + encodeURIComponent(t) + '#list">' + esc(t) + '</a>'; }).join('') + '</div>' : '') + '</section>' +
-        (tut || play ? '' : '<section class="blk"><h2>Cara pasang</h2><ol class="steps"><li>Unduh file APK lewat tombol di atas.</li><li>Izinkan "Pasang aplikasi tak dikenal" untuk browser kamu.</li><li>Kalau muncul pesan bentrok, hapus dulu versi lama.</li><li>Buka file dari folder Download, lalu tekan Pasang.</li></ol></section>') +
-        '<section class="blk" id="komentar"><h2>Komunitas <span id="cmt-n"></span></h2><div id="cmt"></div></section>' +
+        (tags.length ? '<section class="mblk"><h2>Tag</h2><div class="tags">' + tags.map(function (t) { return '<a href="index.html?q=' + encodeURIComponent(t) + '#list">' + esc(t) + '</a>'; }).join('') + '</div></section>' : '') +
+        (tut || play ? '' : '<section class="mblk"><h2>Cara pasang</h2><ol class="steps"><li>Unduh file APK lewat tombol Download.</li><li>Izinkan "Pasang aplikasi tak dikenal" untuk browser kamu.</li><li>Kalau muncul pesan bentrok, hapus dulu versi lama.</li><li>Buka file dari folder Download, lalu tekan Pasang.</li></ol></section>') +
+        '</div>';
+      box.innerHTML =
+        '<div class="detail">' + hero + side + main + '</div>' +
         (rel.length ? '<section class="blk"><h2>' + (p.kategori === 'Games' ? 'Game' : 'Aplikasi') + ' terkait</h2><div class="grid">' + rel.map(card).join('') + '</div></section>' : '') +
-        (others.length ? '<section class="blk"><div class="blk-h"><h2>Lainnya dari DaruPalace</h2><a class="lnk" href="index.html#list">Lihat semua</a></div><div class="grid">' + others.map(card).join('') + '</div></section>' : '');
+        (others.length ? '<section class="blk"><div class="blk-h"><h2>Lainnya dari DaruPalace</h2><a class="lnk" href="index.html#list">Lihat semua</a></div><div class="grid">' + others.map(card).join('') + '</div></section>' : '') +
+        '<section class="blk" id="komentar"><h2>Komentar <span id="cmt-n"></span></h2><div id="cmt"></div></section>';
+
+      // tombol bagikan: menu bagikan HP, atau salin link
+      $('#share').onclick = function () {
+        var b = this, lbl = $('span', b), url = location.href;
+        if (navigator.share) { navigator.share({ title: p.judul, url: url }).catch(function () {}); return; }
+        (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { lbl.textContent = 'Link disalin'; }, function () { lbl.textContent = 'Salin dari kolom alamat'; });
+        setTimeout(function () { lbl.textContent = 'Bagikan'; }, 2500);
+      };
 
       // komentar tanpa login, disimpan oleh worker.js di database D1
       (function () {
