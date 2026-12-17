@@ -235,3 +235,9 @@ footer.ft{margin-top:clamp(28px,4vw,48px);border-top:1px solid var(--line);backg
 @keyframes cm-in{from{background:var(--soft)}}
 @media(prefers-reduced-motion:reduce){.cm.new{animation:none}}
 .cm-empty{padding:18px 0;color:var(--muted)}
+
+/* tag */
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tags a{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:99px;border:1px solid var(--line);color:var(--muted);font-size:14px;font-weight:600}
+.tags a:hover{border-color:var(--brand);color:var(--brand)}
+.blk-h .lnk{font-size:15px;font-weight:700;color:var(--brand)}

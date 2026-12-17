@@ -42,6 +42,7 @@
   var android = function (p) { return p.android ? 'Android ' + p.android + '+' : ''; };
   var chips = function (p) { return [p.versi ? 'v' + String(p.versi).replace(/^v/i, '') : '', p.ukuran, android(p)].filter(Boolean).map(function (x) { return '<span>' + esc(x) + '</span>'; }).join(''); };
   var pic = function (p, size) { var l = esc(String(p.judul || '?').charAt(0)); return p.gambar ? '<img src="' + esc(p.gambar) + '" alt="" loading="lazy" width="' + size + '" height="' + size + '" data-l="' + l + '" onerror="this.parentNode.textContent=this.dataset.l">' : l; };
+  var tagsOf = function (p) { var t = p.tags && p.tags.length ? p.tags : String(p.genre || '').split(','); return t.map(function (x) { return String(x).trim(); }).filter(Boolean); };
   var card = function (p) {
     return '<article class="card" data-href="' + link(p) + '"><a class="ic" href="' + link(p) + '" aria-label="' + esc(p.judul) + '">' + pic(p, 64) + '</a>' +
       '<div><span class="cat">' + esc(p.kategori) + '</span><h3><a href="' + link(p) + '">' + esc(p.judul) + '</a></h3><div class="meta">' + chips(p) + '</div></div>' +
@@ -83,7 +84,7 @@
     $('#q').value = params.get('q') || '';
     $('#tabs').innerHTML = ['Semua'].concat(CATS).map(function (c) { return '<button class="chip" type="button" data-cat="' + c + '">' + c + ' <b>' + count(c) + '</b></button>'; }).join('');
     var render = function () {
-      var r = P.filter(function (p) { return (cat === 'Semua' || p.kategori === cat) && (!q || [p.judul, p.kategori, p.genre, p.developer].join(' ').toLowerCase().indexOf(q) > -1); });
+      var r = P.filter(function (p) { return (cat === 'Semua' || p.kategori === cat) && (!q || [p.judul, p.kategori, p.genre, p.developer].concat(tagsOf(p)).join(' ').toLowerCase().indexOf(q) > -1); });
       $('#grid').innerHTML = r.length ? r.slice(0, shown).map(card).join('') : '<p class="empty">Belum ada yang cocok dengan "' + esc(q) + '". Coba kata yang lebih pendek, atau pilih kategori Semua.</p>';
       $('#more').hidden = r.length <= shown;
       $('#ltitle').textContent = q ? 'Hasil pencarian' : cat === 'Semua' ? 'Terbaru' : cat;
@@ -118,7 +119,10 @@
       var facts = [['Versi', ver], ['Ukuran', p.ukuran], ['Android', p.android ? p.android + ' ke atas' : '']].filter(function (r) { return r[1]; });
       var rows = [['Nama aplikasi', p.judul], ['Developer', p.developer], ['Genre', p.genre], ['Arsitektur', p.arsitektur], ['Diperbarui', dfmt(p.tanggal)]].filter(function (r) { return r[1]; });
       var shots = (p.screenshot || []).filter(Boolean);
-      var others = P.filter(function (x) { return x.id !== p.id; }).sort(function (a, b) { return (b.kategori === p.kategori) - (a.kategori === p.kategori); }).slice(0, 6);
+      var rel = P.filter(function (x) { return x.id !== p.id && x.kategori === p.kategori; }).slice(0, 4);
+      var others = P.filter(function (x) { return x.id !== p.id && rel.indexOf(x) < 0; }).sort(function (a, b) { return String(b.tanggal).localeCompare(String(a.tanggal)); }).slice(0, 6);
+      var tags = tagsOf(p);
+      var noun = tut ? 'tutorial' : p.kategori === 'Games' ? 'game' : 'aplikasi';
       var dl = function (rows) { return rows.map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join(''); };
       var arrow = function (id, d, label) { return '<button class="ib" id="' + id + '" type="button" aria-label="' + label + '">' + svg('<path d="' + d + '"/>') + '</button>'; };
       box.innerHTML =
@@ -129,12 +133,14 @@
         (shots.length ? '<section class="blk shots"><div class="blk-h"><h2>Screenshot</h2>' + (shots.length > 1 ? '<div class="ctl">' + arrow('sprev', 'm15 18-6-6 6-6', 'Screenshot sebelumnya') + arrow('snext', 'm9 18 6-6-6-6', 'Screenshot berikutnya') + '</div>' : '') + '</div>' +
           '<div class="strack" id="strack" tabindex="0" aria-label="Screenshot ' + esc(p.judul) + '">' + shots.map(function (src, i) { return '<a href="' + esc(src) + '" target="_blank" rel="noopener"><img src="' + esc(src) + '" alt="Screenshot ' + (i + 1) + ' ' + esc(p.judul) + '" loading="lazy"></a>'; }).join('') + '</div>' +
           (shots.length > 1 ? '<div class="dots" id="sdots">' + shots.map(function (x, i) { return '<button type="button" aria-label="Screenshot ' + (i + 1) + '"><i></i></button>'; }).join('') + '</div>' : '') + '</section>' : '') +
-        '<section class="blk"><h2>' + (tut ? 'Isi tutorial' : 'Tentang ' + (p.kategori === 'Games' ? 'game' : 'aplikasi') + ' ini') + '</h2><div class="post-body">' + String(p.deskripsi || '').split(/\n\s*\n/).map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + '</div>' +
-        (p.fitur && p.fitur.length ? '<h3 class="feat-h">' + (tut ? 'Yang dibahas' : 'Fitur') + '</h3><ul class="feat">' + p.fitur.map(function (f) { return '<li>' + svg('<path d="M5 12l5 5 9-10"/>') + esc(f) + '</li>'; }).join('') + '</ul>' : '') + '</section>' +
-        (tut ? '' : '<section class="blk"><h2>Detail</h2><dl class="specs">' + dl(rows) + '</dl></section>') +
+        '<section class="blk" id="informasi"><h2>Informasi</h2><div class="post-body">' + String(p.deskripsi || '').split(/\n\s*\n/).map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + '</div>' +
+        (p.fitur && p.fitur.length ? '<h3 class="feat-h">' + (tut ? 'Yang dibahas' : 'Fitur') + '</h3><ul class="feat">' + p.fitur.map(function (f) { return '<li>' + svg('<path d="M5 12l5 5 9-10"/>') + esc(f) + '</li>'; }).join('') + '</ul>' : '') +
+        (tut ? '' : '<h3 class="feat-h">Detail</h3><dl class="specs">' + dl(rows) + '</dl>') +
+        (tags.length ? '<h3 class="feat-h">Tag</h3><div class="tags">' + tags.map(function (t) { return '<a href="index.html?q=' + encodeURIComponent(t) + '#list">' + esc(t) + '</a>'; }).join('') + '</div>' : '') + '</section>' +
         (tut || play ? '' : '<section class="blk"><h2>Cara pasang</h2><ol class="steps"><li>Unduh file APK lewat tombol di atas.</li><li>Izinkan "Pasang aplikasi tak dikenal" untuk browser kamu.</li><li>Kalau muncul pesan bentrok, hapus dulu versi lama.</li><li>Buka file dari folder Download, lalu tekan Pasang.</li></ol></section>') +
-        '<section class="blk" id="komentar"><h2>Komentar <span id="cmt-n"></span></h2><div id="cmt"></div></section>' +
-        (others.length ? '<section class="blk"><h2>Aplikasi lainnya dari DaruPalace</h2><div class="grid">' + others.map(card).join('') + '</div></section>' : '');
+        '<section class="blk" id="komentar"><h2>Komunitas <span id="cmt-n"></span></h2><div id="cmt"></div></section>' +
+        (rel.length ? '<section class="blk"><h2>' + (p.kategori === 'Games' ? 'Game' : 'Aplikasi') + ' terkait</h2><div class="grid">' + rel.map(card).join('') + '</div></section>' : '') +
+        (others.length ? '<section class="blk"><div class="blk-h"><h2>Lainnya dari DaruPalace</h2><a class="lnk" href="index.html#list">Lihat semua</a></div><div class="grid">' + others.map(card).join('') + '</div></section>' : '');
 
       // komentar tanpa login, disimpan oleh worker.js di database D1
       (function () {
